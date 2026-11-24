@@ -2,8 +2,8 @@ name: Actualitza el mapa de bolets
 
 on:
   schedule:
-    - cron: '0 5 * * *'
-    - cron: '0 16 * * *'
+    - cron: '17 5 * * *'
+    - cron: '43 16 * * *'
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy3.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,4 +33,18 @@ jobs:
         with:
           path: out/web
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Espera abans de reintentar (1)
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Espera abans de reintentar (2)
+        if: steps.deploy2.outcome == 'failure'
+        run: sleep 60
+      - id: deploy3
+        if: steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v4
