@@ -31,11 +31,6 @@ h1{font:700 28px/1.1 var(--f-display);margin:0 0 6px;text-wrap:balance}
 h2{font:600 18px/1.25 var(--f-display);margin:0}
 .sub{color:var(--muted);font-size:14px;margin:0}
 .alert{margin:16px 0;padding:12px 14px;border:1px solid var(--bad);background:var(--badbg);border-radius:10px;font-size:14px}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
-.tools input{flex:1 1 220px;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
-.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font:500 13px var(--f-body);cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.chip:focus-visible,.tools input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #count{font-size:13px;color:var(--muted);margin:0 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
@@ -54,7 +49,6 @@ h2{font:600 18px/1.25 var(--f-display);margin:0}
 .card p{margin:0;font-size:14px}
 .warn{font-size:13px;border-left:3px solid var(--warn);padding:2px 0 2px 9px;color:var(--ink)}
 .more{margin-top:auto;font-size:13px;font-weight:600}
-.empty{padding:30px 0;text-align:center;color:var(--muted)}
 footer{margin-top:28px;font-size:12.5px;color:var(--muted);display:grid;gap:6px}
 </style>
 </head>
@@ -66,16 +60,8 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);display:grid;gap:6px}
 
   <div class="alert" role="note"><b>Abans de collir res:</b> aquesta guia no serveix per identificar bolets. Cap bolet no s'ha de menjar sense que un micòleg o una societat micològica l'hagi confirmat. Davant del dubte, no es cull. Les confusions entre un bon comestible i un de mortal són reals.</div>
 
-  <div class="tools">
-    <input id="q" type="search" placeholder="Cerca per nom (català o científic)…" aria-label="Cerca">
-    <button class="chip" id="f-all" aria-pressed="true">Tots</button>
-    <button class="chip" id="f-ok" aria-pressed="false">Comestibles</button>
-    <button class="chip" id="f-bad" aria-pressed="false">Tòxics i mortals</button>
-    <button class="chip" id="f-now" aria-pressed="false">De temporada ara</button>
-  </div>
-  <p id="count" aria-live="polite"></p>
+  <p id="count" class="sub" style="margin:16px 0 10px"></p>
   <div class="grid" id="grid"></div>
-  <p class="empty" id="empty" hidden>No hi ha cap bolet amb aquests filtres.</p>
 
   <footer>
     <span>Les fotos són de Wikimedia Commons i es carreguen en obrir la pàgina; sota cada foto hi ha l'autor i la llicència. Si una foto no té llicència lliure, no es mostra.</span>
@@ -100,7 +86,6 @@ const S=[
 {n:'Rossinyol',s:'Cantharellus cibarius',e:'ok',et:'Excel·lent',m:[6,7,8,9,10],h:'Tota mena de boscos; sovint a muntanya, en erols o en grans grups.',d:'Groc d\'ou, amb replecs en comptes de làmines que baixen pel peu i una olor afruitada. A Catalunya n\'hi ha diverses espècies, algunes lligades a l\'alzina.',w:'Es pot confondre amb el fals rossinyol, que té làmines de debò i és més taronja, i amb la gírgola d\'olivera (Omphalotus), tòxica.',wp:'Cantharellus_cibarius',u:'rossinyol'},
 {n:'Llengua de bou',s:'Fistulina hepatica',e:'ok',et:'Comestible',m:[8,9,10],h:'Sobre roures i castanyers vells, vius o morts.',d:'Sembla un tros de fetge cru enganxat a la soca. Té un gust àcid i es menja bé en tallades fines. No depèn de la pluja del sòl perquè creix a la fusta.',wp:'Fistulina_hepatica',u:'llengua-de-bou'},
 {n:'Apagallums',s:'Macrolepiota procera',e:'ok',et:'Excel·lent (només el barret)',m:[7,8,9,10,11],h:'Clarianes, prats i vores de bosc sobre sòls ben drenats.',d:'Bolet alt, amb el peu prim i marcat com una pell de serp, i un anell que es pot desplaçar. Només es menja el barret, perquè el peu és fibrós.',w:'Es pot confondre amb altres lepiotes petites i tòxiques. No cullis exemplars que no siguin grans i ben marcats.',wp:'Macrolepiota_procera',u:'apagallums'},
-{n:'Marçot',s:'Hygrophorus marzuolus',e:'ok',et:'Comestible bo',m:[3,4,5],h:'Boscos de pins i avets de muntanya, a prop de la neu que es fon.',d:'Bolet gris fosc de primavera, de carn blanca i compacta, que surt quan la neu es retira. És un dels pocs bons comestibles de principis d\'any.',wp:'Hygrophorus_marzuolus',u:'marcot'},
 {n:'Cicuta verda',s:'Amanita phalloides',e:'bad',et:'Mortal',m:[8,9,10,11],h:'Planifolis (alzines, roures, castanyers) i alguns boscos mixtos.',d:'Barret verdós o groguenc, làmines blanques, anell al peu i una volva blanca sota terra. Causa la majoria de les intoxicacions mortals per bolets.',w:'La confusió amb l\'ou de reig o amb petits comestibles verdosos pot ser mortal. Els símptomes triguen hores a aparèixer: davant la sospita, truca al 112 i porta una mostra.',wp:'Amanita_phalloides'},
 {n:'Reig bord',s:'Amanita muscaria',e:'bad',et:'Tòxic',m:[9,10,11],h:'Pinedes, avetoses i bedolls, sovint on hi ha ceps.',d:'Barret vermell amb punts blancs, inconfusible quan és jove. Té un efecte neurotòxic i no és comestible. Quan n\'hi ha, a prop sovint també hi surten ceps.',w:'En envellir, el vermell es destenyeix i es pot confondre amb l\'ou de reig.',wp:'Amanita_muscaria',u:'reig-bord'},
 {n:'Fredolic metzinós',s:'Tricholoma pardinum',e:'bad',et:'Tòxic',m:[9,10,11],h:'Fagedes i avetoses de muntanya.',d:'Semblant al fredolic però de barret més escatós i de fons gris amb tons marronosos. Provoca una intoxicació gastrointestinal greu.',w:'Només es distingeix del fredolic amb cura. Si el bolet no és d\'una pineda, no el cullis.',wp:'Tricholoma_pardinum',u:'fredolic-metzinos'},
@@ -111,7 +96,6 @@ const MES=['gen','febr','març','abr','maig','juny','jul','ag','set','oct','nov'
 function mesos(a){ // rang llegible
   let r=[],i=0; while(i<a.length){let j=i; while(j+1<a.length&&a[j+1]===a[j]+1)j++; r.push(i===j?MES[a[i]-1]:MES[a[i]-1]+'–'+MES[a[j]-1]); i=j+1;} return r.join(', ');
 }
-const now=new Date().getMonth()+1;
 const grid=document.getElementById('grid');
 const cards=S.map((b,i)=>{
   const c=document.createElement('article'); c.className='card'; c.id='b-'+i;
@@ -129,23 +113,7 @@ const cards=S.map((b,i)=>{
   return {b,c,ph,cr};
 });
 
-/* filtres */
-let fe='all', q=document.getElementById('q');
-const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-function apply(){
-  const t=norm(q.value.trim()); let n=0;
-  cards.forEach(({b,c})=>{
-    const okE=fe==='all'||(fe==='ok'&&b.e!=='bad')||(fe==='bad'&&b.e==='bad')||(fe==='now'&&b.m.includes(now));
-    const okQ=!t||norm(b.n).includes(t)||norm(b.s).includes(t);
-    c.hidden=!(okE&&okQ); if(!c.hidden)n++;
-  });
-  document.getElementById('count').textContent=n+' de '+S.length+' bolets';
-  document.getElementById('empty').hidden=n>0;
-}
-[['f-all','all'],['f-ok','ok'],['f-bad','bad'],['f-now','now']].forEach(([id,v])=>{
-  document.getElementById(id).onclick=()=>{fe=v; ['f-all','f-ok','f-bad','f-now'].forEach(x=>document.getElementById(x).setAttribute('aria-pressed',x===id)); apply();};
-});
-q.addEventListener('input',apply); apply();
+document.getElementById('count').textContent=S.length+' bolets';
 
 /* fotos: Wikimedia Commons, només amb llicència lliure */
 (async()=>{
